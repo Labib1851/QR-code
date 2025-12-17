@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Add to Cart উদাহরণ</title>
+<style>
+  :root{
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --primary:#0066ff;
+    --muted:#707a88;
+    --accent:#ff6b6b;
+    --shadow: 0 6px 20px rgba(20,30,50,0.08);
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:#112;
+    padding:30px;
+    box-sizing:border-box;
+  }
+
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+  }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+  }
+
+  h1{ font-size:20px; margin:0; }
+
+  /* Cart icon */
+  .cart-btn{
+    position:relative;
+    background:transparent;
+    border:0;
+    cursor:pointer;
+    padding:8px 12px;
+    border-radius:10px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .cart-btn .badge{
+    position:absolute;
+    top:-6px;
+    right:-6px;
+    background:var(--accent);
+    color:#fff;
+    min-width:20px;
+    height:20px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:999px;
+    font-size:12px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.12);
+  }
+
+  /* Grid of products */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .thumb{
+    height:160px;
+    border-radius:10px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#f2f6ff,#ffffff);
+  }
+  .thumb img{
+    max-width:100%;
+    max-height:100%;
+    object-fit:cover;
+  }
+
+  .meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+
+  .title{
+    font-weight:600;
+    font-size:15px;
+  }
+  .price{
+    font-weight:700;
+    color:var(--primary);
+  }
+
+  .desc{
+    color:var(--muted);
+    font-size:13px;
+    min-height:34px;
+  }
+
+  .actions{
+    display:flex;
+    gap:8px;
+    margin-top:auto;
+  }
+  .btn{
+    flex:1;
+    padding:10px 12px;
+    border-radius:10px;
+    border:0;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn.add{
+    background:linear-gradient(90deg,var(--primary),#0047d2);
+    color:white;
+  }
+  .btn.view{
+    background:transparent;
+    border:1px solid #e6e9ef;
+  }
+
+  /* Mini cart modal */
+  .cart-modal{
+    position:fixed;
+    right:20px;
+    top:70px;
+    width:320px;
+    max-height:70vh;
+    background:var(--card);
+    box-shadow:0 20px 60px rgba(10,20,40,0.12);
+    border-radius:12px;
+    overflow:auto;
+    transform-origin:top right;
+    display:none;
+    z-index:50;
+  }
+  .cart-modal.open{ display:block; }
+
+  .cart-header{
+    padding:12px 14px;
+    border-bottom:1px solid #f1f3f6;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .cart-list{ padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .cart-item{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .item-thumb{ width:56px; height:56px; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#fafbff; }
+  .item-thumb img{ max-width:100%; max-height:100%; object-fit:cover; }
+  .item-info{ flex:1; font-size:14px; }
+  .item-actions{ display:flex; gap:8px; align-items:center; }
+
+  .qty{
+    padding:4px 8px;
+    border-radius:8px;
+    background:#f1f4ff;
+    font-weight:600;
+    font-size:13px;
+  }
+
+  .remove{
+    background:transparent;
+    border:0;
+    cursor:pointer;
+    color:var(--accent);
+    font-weight:700;
+  }
+
+  .cart-footer{
+    padding:12px;
+    border-top:1px solid #f1f3f6;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .empty{
+    padding:20px;
+    text-align:center;
+    color:var(--muted);
+  }
+
+  /* responsive small screens */
+  @media (max-width:480px){
+    body{ padding:16px; }
+    .cart-modal{ right:12px; left:12px; width:auto; top:70px; }
+    .thumb{ height:120px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>দোকান — দ্রুত Add to Cart উদাহরণ</h1>
+      <div>
+        <button class="cart-btn" id="cartToggle" aria-label="Open cart">
+          🛒 Cart
+          <span class="badge" id="cartCount" style="display:none">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid" id="products">
+        <!-- Product cards will be injected by JS -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Mini cart -->
+  <aside class="cart-modal" id="cartModal" aria-hidden="true">
+    <div class="cart-header">
+      <strong>Your Cart</strong>
+      <button id="closeCart" title="Close">✕</button>
+    </div>
+
+    <div id="cartList" class="cart-list">
+      <div class="empty" id="cartEmpty">কার্ট খালি — কিছু যোগ করুন।</div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Total</div>
+        <div style="font-weight:800" id="cartTotal">৳0</div>
+      </div>
+      <div>
+        <button class="btn add" id="checkoutBtn">Checkout</button>
+      </div>
+    </div>
+  </aside>
+
+<script>
+/*
+  সরল ডেমো: কিছু প্রোডাক্ট অবজেক্ট দিয়ে শুরু করলাম। 
+  আপনি চাইলে API থেকেও লোড করতে পারো বা এই ডেটা পরিবর্তন করতে পারো।
+*/
+
+const PRODUCTS = [
+  { id: 'p1', title: 'Classic Tshirt', price: 450, img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1' },
+  { id: 'p2', title: 'Running Shoes', price: 1800, img: 'https://images.unsplash.com/photo-1519741492913-7d8d9f8ef3a8?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2' },
+  { id: 'p3', title: 'Leather Belt', price: 350, img: 'https://images.unsplash.com/photo-1510343872082-cc8b1d2a1f5f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3' },
+  { id: 'p4', title: 'Smart Watch', price: 3200, img: 'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=4' }
+];
+
+// কার্ট অবজেক্ট: key = productId, value = { product, qty }
+let cart = {};
+
+/* DOM refs */
+const productsEl = document.getElementById('products');
+const cartCount = document.getElementById('cartCount');
+const cartModal = document.getElementById('cartModal');
+const cartList = document.getElementById('cartList');
+const cartEmpty = document.getElementById('cartEmpty');
+const cartFooter = document.getElementById('cartFooter');
+const cartTotalEl = document.getElementById('cartTotal');
+
+/* init */
+function init(){
+  renderProducts();
+  updateCartUI();
+  // event listeners
+  document.getElementById('cartToggle').addEventListener('click', toggleCart);
+  document.getElementById('closeCart').addEventListener('click', closeCart);
+  document.getElementById('checkoutBtn').addEventListener('click', checkout);
+}
+
+/* render products as cards */
+function renderProducts(){
+  productsEl.innerHTML = PRODUCTS.map(p => `
+    <article class="card" data-id="${p.id}">
+      <div class="thumb"><img src="${p.img}" alt="${escapeHtml(p.title)}"></div>
+      <div class="meta">
+        <div class="title">${escapeHtml(p.title)}</div>
+        <div class="price">৳${formatNumber(p.price)}</div>
+      </div>
+      <div class="desc">High quality product — quick description এখানে।</div>
+      <div class="actions">
+        <button class="btn view" onclick="viewProduct('${p.id}')">View</button>
+        <button class="btn add" onclick="addToCart('${p.id}')">Add to cart</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* add to cart */
+function addToCart(productId){
+  const product = PRODUCTS.find(p => p.id === productId);
+  if(!product) return;
+  if(cart[productId]) cart[productId].qty += 1;
+  else cart[productId] = { product: product, qty: 1 };
+  updateCartUI();
+  // ছোট নোটিফিকেশন — ব্রাউজার alert না, console log
+  console.log(`${product.title} added. Qty = ${cart[productId].qty}`);
+}
+
+/* remove item completely */
+function removeFromCart(productId){
+  delete cart[productId];
+  updateCartUI();
+}
+
+/* change qty */
+function changeQty(productId, delta){
+  if(!cart[productId]) return;
+  cart[productId].qty += delta;
+  if(cart[productId].qty <= 0) removeFromCart(productId);
+  updateCartUI();
+}
+
+/* compute total and count */
+function cartSummary(){
+  let count = 0, total = 0;
+  Object.values(cart).forEach(item => {
+    count += item.qty;
+    total += item.qty * item.product.price;
+  });
+  return { count, total };
+}
+
+/* update UI of cart icon and modal list */
+function updateCartUI(){
+  const { count, total } = cartSummary();
+  if(count > 0){
+    cartCount.style.display = 'inline-flex';
+    cartCount.textContent = count;
+  } else {
+    cartCount.style.display = 'none';
+  }
+
+  // update modal list
+  renderCartList();
+
+  // footer
+  if(count > 0){
+    cartFooter.style.display = 'flex';
+    cartTotalEl.textContent = `৳${formatNumber(total)}`;
+  } else {
+    cartFooter.style.display = 'none';
+  }
+}
+
+/* render cart list inside modal */
+function renderCartList(){
+  const items = Object.values(cart);
+  if(items.length === 0){
+    cartList.innerHTML = '<div class="empty">কার্ট খালি — কিছু যোগ করুন।</div>';
+    return;
+  }
+
+  cartList.innerHTML = items.map(it => `
+    <div class="cart-item" data-id="${it.product.id}">
+      <div class="item-thumb"><img src="${it.product.img}" alt="${escapeHtml(it.product.title)}"></div>
+      <div class="item-info">
+        <div style="font-weight:700">${escapeHtml(it.product.title)}</div>
+        <div style="font-size:13px;color:var(--muted)">৳${formatNumber(it.product.price)} × ${it.qty} = <strong>৳${formatNumber(it.product.price * it.qty)}</strong></div>
+      </div>
+      <div class="item-actions">
+        <button class="qty" onclick="changeQty('${it.product.id}', -1)">−</button>
+        <button class="qty" onclick="changeQty('${it.product.id}', 1)">+</button>
+        <button class="remove" onclick="removeFromCart('${it.product.id}')">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* cart modal toggles */
+function toggleCart(){
+  cartModal.classList.toggle('open');
+  cartModal.setAttribute('aria-hidden', String(!cartModal.classList.contains('open')));
+}
+function closeCart(){
+  cartModal.classList.remove('open');
+  cartModal.setAttribute('aria-hidden', 'true');
+}
+
+/* view product (demo) */
+function viewProduct(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+  alert(`${p.title}\n\nPrice: ৳${formatNumber(p.price)}\n\n(এখানে তুমি ডিটেইল পেজ লিংক add করতে পারো)`);
+}
+
+/* checkout (demo) */
+function checkout(){
+  const { count, total } = cartSummary();
+  if(count === 0){ alert('কার্ট খালি।'); return; }
+  alert(`Checkout করা হচ্ছে:\nItems: ${count}\nTotal: ৳${formatNumber(total)}\n\n(এই ডেমোতে কোনো পেমেন্ট নেই)`);
+}
+
+/* small helpers */
+function escapeHtml(s){
+  return String(s)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'",'&#039;');
+}
+function formatNumber(n){
+  // simple digit grouping for bangladeshi style
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/* expose some functions for inline onclick handlers */
+window.addToCart = addToCart;
+window.removeFromCart = removeFromCart;
+window.changeQty = changeQty;
+window.viewProduct = viewProduct;
+
+/* run init */
+init();
+</script>
+</body>
+</html>

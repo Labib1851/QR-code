@@ -1,0 +1,75 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h5>Hello JS Lover....! eine val falta aiso !</h5>
+    <button onclick="signnIN()">SignIn</button>
+    <script>
+        // const signnIN = true;
+        // if(signnIN){
+        //     console.log("Welcome Bal falaite asr jonno....! ")
+        // } else{
+        //     console.log('Get Lost Mc....!')
+     
+        function signnIN(){
+            const isSignedIn = true;
+            if(isSignedIn){
+                console.log('helooei jkfd ')
+            }
+            else{
+                console.log('lif ffjdsosf')
+            }
+        }
+           
+    </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="/src/style.css" rel="stylesheet">
+    <title>Discount Calculator</title>
+</head>
+
+<body>
+
+    <h6>Tui mon kula shoping kor ja </h6>
+    <a class="link link-hover" href="bindex.html">View Page</a>
+    <a class="link link-hover" href="bindex.html">Click me</a>
+   
+    <label class="flex cursor-pointer gap-2">
+        <span class="label-text">Current</span>
+        <input type="checkbox" value="synthwave" class="toggle theme-controller" />
+        <span class="label-text">Synthwave</span>
+      </label>
+
+      <div class="bg-white p-6">
+        <button class="btn btn-neutral btn-outline" onclick="E" >Outline</button>
+      </div>
+
+    <script>
+        const price = Number(prompt("Enter the price:"));
+
+        if(price >= 1000){
+            const discount = price * 0.10; // 10%
+            const finalPrice = price - discount;
+            alert("Final Price: " + finalPrice);
+        } else if(price >= 500){
+            const discount = price * 0.05; // 5%
+            const finalPrice = price - discount;
+            alert("Final Price: " + finalPrice);
+        } else{
+            alert("Sorry! No discount available.");
+        }
+    </script>
+</body>
+</html>
+
+
